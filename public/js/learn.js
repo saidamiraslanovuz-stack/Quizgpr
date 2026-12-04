@@ -24,6 +24,13 @@ const L = {
 };
 
 let ctxRef = null;
+
+const ERROR_CODES = ['no_provider', 'no_model', 'auth', 'rate_limited', 'timeout', 'unreachable', 'bad_format', 'empty'];
+function translateError(err) {
+  if (err?.code === 'offline') return t('errors.offline');
+  if (ERROR_CODES.includes(err?.code)) return t('errors.code.' + err.code);
+  return err?.message || t('errors.generic');
+}
 let keysBound = false;
 
 export function learnStats() {
@@ -202,7 +209,7 @@ async function generate() {
     startQuiz(questions, 'ai');
   } catch (err) {
     L.generating = false;
-    L.genError = err.code === 'offline' ? t('errors.offline') : err.message;
+    L.genError = translateError(err);
     if (ctxRef.state.route === 'learn') draw();
   }
 }
@@ -303,7 +310,7 @@ async function explainWithAi() {
     const r = await api.explain({ question: q.q, options: q.options, correctIndex: q.answer, chosenIndex: L.answers[idx], language: getLang(), model: model() });
     L.aiExplain[idx] = { text: r.explanation };
   } catch (err) {
-    L.aiExplain[idx] = { error: err.code === 'offline' ? t('errors.offline') : err.message };
+    L.aiExplain[idx] = { error: translateError(err) };
   }
   if (L.phase === 'quiz' && L.idx === idx && ctxRef.state.route === 'learn') draw();
 }

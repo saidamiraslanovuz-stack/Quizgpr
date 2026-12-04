@@ -45,8 +45,12 @@ function currentModel() {
   return store.getSettings().model || state.config?.active?.model || '';
 }
 
+const ERROR_CODES = ['no_provider', 'no_model', 'auth', 'rate_limited', 'timeout', 'unreachable', 'bad_format', 'empty', 'bad_code'];
+
 function errorMessage(err) {
   if (err?.code === 'offline') return t('errors.offline');
+  if (err?.code === 'no_provider' && state.config?.serverLocked) return t('errors.code.no_provider_locked');
+  if (ERROR_CODES.includes(err?.code)) return t('errors.code.' + err.code);
   return err?.message || t('errors.generic');
 }
 
@@ -910,7 +914,7 @@ function renderApiCard(el, notice = null) {
           <label class="label" for="api-model">${esc(t('api.model'))}</label>
           <input class="input" id="api-model" list="api-models" value="${esc(modelVal)}" placeholder="${esc(t('model.placeholder'))}" autocapitalize="off" spellcheck="false" />
           <datalist id="api-models">${state.models.map((m) => `<option value="${esc(m)}"></option>`).join('')}</datalist>
-          <p class="hint">${esc(t('api.modelHint'))}</p>
+          <p class="hint">${esc(cfg.hosted ? t('api.modelHintHosted') : t('api.modelHint'))}</p>
         </div>
       </div>
       <div class="cost-note" style="margin-top:16px">${icon('info')}<span><b>${esc(t('api.cost'))}:</b> ${esc(t('cost.' + preset.id))}</span></div>
