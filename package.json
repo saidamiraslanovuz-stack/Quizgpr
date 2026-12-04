@@ -1,0 +1,17 @@
+{
+  "name": "quizgpt",
+  "version": "1.0.0",
+  "description": "QuizGPT — an AI-powered quiz assistant that helps students understand questions, analyze answer options and learn faster.",
+  "main": "server.js",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/api.test.js && node --test test/hosted.test.js && node scripts/check-i18n.mjs"
+  },
+  "dependencies": {}
+}

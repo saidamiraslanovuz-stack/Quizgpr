@@ -1,0 +1,38 @@
+# Render Blueprint — deploys QuizGPT as a single free web service.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: quizgpt
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: ALLOW_USER_KEYS
+        value: "true"
+      - key: ALLOW_LOCAL_PROVIDERS
+        value: "false"
+      - key: MAX_IMAGE_MB
+        value: "5"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "30"
+      - key: SESSION_SECRET
+        generateValue: true
+      # Optional shared provider for your own devices. Fill these in the Render dashboard
+      # (Environment tab) — never commit keys to the repository.
+      - key: AI_PROVIDER
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        sync: false
+      - key: ACCESS_CODE
+        sync: false
